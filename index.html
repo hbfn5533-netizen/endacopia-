@@ -2,6 +2,7 @@
 
 <html lang="en-us">
 <head>
+ <base href="https://cdn.jsdelivr.net/gh/linkawaken1979-alt/endacopia-@main/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#000000">
@@ -332,9 +333,10 @@ function startGame(){
             game_file
         );
 
+        // Start the AGS game in fullscreen mode.
         Module.callMain([
             "/Endacopia.ags",
-            "--windowed"
+            "--fullscreen"
         ]);
 
         resizeCanvas();
@@ -595,14 +597,26 @@ document.getElementById(
     }
 );
 
-document.getElementById(
-    "canvas"
-).addEventListener(
-    "click",
-    function(){
-        window.focus();
+var gameCanvas = document.getElementById("canvas");
+
+// A real click is required by browsers to enter fullscreen.
+// Clicking the game canvas requests browser fullscreen when needed.
+gameCanvas.addEventListener("click", function(){
+    window.focus();
+
+    if (!document.fullscreenElement && gameCanvas.requestFullscreen) {
+        gameCanvas.requestFullscreen().then(function(){
+            resizeCanvas();
+        }).catch(function(error){
+            console.warn("Fullscreen request was blocked:", error);
+        });
     }
-);
+});
+
+// Refit the game canvas after entering or leaving fullscreen.
+document.addEventListener("fullscreenchange", function(){
+    resizeCanvas();
+});
 
 window.addEventListener(
     "load",
